@@ -29,4 +29,6 @@ jobs:
       - run: sh build.sh
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --notes "Installable package for FOSSBilling: extract into library/Payment/Adapter/Blokbay/." || gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
+        run: |
+          NOTES="Installable package for FOSSBilling 0.8.9+ (extract into library/Payment/Adapter/Blokbay/)."
+          gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --notes "$NOTES" || gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
