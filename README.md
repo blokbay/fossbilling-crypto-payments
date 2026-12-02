@@ -1,5 +1,7 @@
 # Blokbay Crypto Payments for FOSSBilling
 
+> **Decentralized crypto payment gateway** by [Blokbay](https://blokbay.com/crypto-payment-gateway): non-custodial, each payment is settled on the blockchain and goes straight to your own wallet, never to a Blokbay wallet. The 1% fee is withheld in the same transaction.
+
 Payment gateway for [FOSSBilling](https://fossbilling.org) that lets clients pay invoices in crypto with [Blokbay](https://blokbay.com).
 
 - Coins: USDC, USDT, ETH, BTC and SOL (the client picks one on the Blokbay payment page).
