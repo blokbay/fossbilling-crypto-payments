@@ -3,7 +3,7 @@
     "type": "payment-gateway",
     "id": "blokbay",
     "name": "Blokbay Crypto Payments",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Accept USDC, USDT, ETH, BTC and SOL on FOSSBilling invoices. Non-custodial: funds go straight to your own wallet. Signed webhooks mark invoices as paid.",
     "author": {
         "name": "Blokbay",

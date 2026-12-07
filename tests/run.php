@@ -89,5 +89,13 @@ try {
 $manifest = json_decode((string) file_get_contents(__DIR__ . '/../Blokbay/manifest.json'), true);
 check($manifest['manifest_version'] === 1 && $manifest['type'] === 'payment-gateway' && $manifest['id'] === 'blokbay' && strlen($manifest['description']) <= 500, 'manifest.json for the extension directory');
 
+// One-click connection box (runs in the administrator's browser on the gateway page).
+$box = Payment_Adapter_Blokbay::getConfig()['description'];
+check(str_contains($box, 'id="blokbay-connect-button"') && str_contains($box, 'id="blokbay-express"') && str_contains($box, '<script>'), 'gateway page: "Connect with Blokbay" box with its script');
+check(str_contains($box, '&quot;platform&quot;:&quot;fossbilling&quot;') && str_contains($box, '#gateway_callback') && str_contains($box, 'Manual setup'), 'box settings: platform, webhook from the IPN callback field, manual setup text');
+check(!preg_match('/sk_live_[0-9a-f]{48}|whsec_[0-9a-f]{16}/', $box) && !preg_match('/<input[^>]*id="blokbay-express-(wallet|email)"[^>]*\sname=/', $box), 'box: no keys, express fields without name');
+$it = (new Blokbay_FossbillingConnect('', 'it_IT'))->browserBox(['platform' => 'fossbilling', 'fields' => ['secret_key' => 'secret_key', 'webhook_secret' => 'webhook_secret']]);
+check(str_contains($it, 'Collegato a Blokbay') || str_contains($it, 'Connesso a Blokbay'), 'box translated (Italian)');
+
 echo PHP_EOL . ($fails ? "$fails of $n FAILED" : "all $n tests passed") . PHP_EOL;
 exit($fails ? 1 : 0);

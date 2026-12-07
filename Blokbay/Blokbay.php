@@ -14,6 +14,7 @@ declare(strict_types=1);
  * @license Apache-2.0
  */
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'BlokbayClient.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'BlokbayConnect.php';
 
 class Payment_Adapter_Blokbay implements FOSSBilling\InjectionAwareInterface
 {
@@ -50,10 +51,7 @@ class Payment_Adapter_Blokbay implements FOSSBilling\InjectionAwareInterface
         return [
             'supports_one_time_payments' => true,
             'supports_subscriptions' => false,
-            'description' => 'Accept crypto payments (USDC, USDT, ETH, BTC, SOL) with Blokbay. Non-custodial: funds go straight to your own wallet. '
-                . 'Keys are in your Blokbay dashboard, section "Payments from your site". In the same section set the webhook URL to '
-                . 'https://<your FOSSBilling address>/ipn.php?gateway_id=<ID of this gateway> and copy the signing secret here. '
-                . 'Invoice currencies: USD, EUR, GBP, CHF, JPY, CAD, AUD, SGD, HKD, AED.',
+            'description' => self::connectBox(),
             'logo' => [
                 'logo' => 'blokbay.png',
                 'height' => '40px',
@@ -90,6 +88,38 @@ class Payment_Adapter_Blokbay implements FOSSBilling\InjectionAwareInterface
                 ],
             ],
         ];
+    }
+
+    /** Text of the gateway page (manual setup), shown under the "Connect with Blokbay" box. */
+    public const MANUAL_TEXT = 'Accept crypto payments (USDC, USDT, ETH, BTC, SOL) with Blokbay. Non-custodial: funds go straight to your own wallet. '
+        . 'Manual setup: the keys are in your Blokbay dashboard, section "Payments from your site". In the same section set the webhook URL to '
+        . 'https://<your FOSSBilling address>/ipn.php?gateway_id=<ID of this gateway> (shown below as "IPN Callback URL") and copy the signing secret here. '
+        . 'Invoice currencies: USD, EUR, GBP, CHF, JPY, CAD, AUD, SGD, HKD, AED.';
+
+    /**
+     * "Connect with Blokbay" box for the gateway page (HTML, rendered by FOSSBilling above the settings form). FOSSBilling has no admin
+     * action for a payment adapter, so the connection runs in the administrator's browser (see Blokbay_FossbillingConnect::browserBox):
+     * PKCE in JavaScript, return on this same page, keys written into the fields of this form and saved with "Update Gateway".
+     */
+    public static function connectBox(): string
+    {
+        $lang = 'en';
+        try {
+            if (class_exists('FOSSBilling\\i18n') && isset($GLOBALS['request']) && $GLOBALS['request'] instanceof Symfony\Component\HttpFoundation\Request) {
+                $lang = (string) FOSSBilling\i18n::getActiveLocale($GLOBALS['request'], false);
+            }
+        } catch (Throwable) {
+            $lang = 'en';
+        }
+        $core = new Blokbay_FossbillingConnect('', $lang);
+
+        return $core->browserBox([
+            'platform' => 'fossbilling',
+            'fields' => ['secret_key' => 'secret_key', 'webhook_secret' => 'webhook_secret', 'public_key' => 'public_key', 'api_url' => 'api_url'],
+            'webhook_selector' => '#gateway_callback',
+            'connected' => null,
+            'note' => Blokbay_FossbillingConnect::e(self::MANUAL_TEXT),
+        ]);
     }
 
     public static function getSecretFields(): array
